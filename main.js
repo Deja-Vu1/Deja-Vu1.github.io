@@ -13,10 +13,19 @@ document.getElementById('site-footer').innerHTML=`<footer id="iletisim"><div cla
 <dialog id="qr"><h3 data-tr="BİLSAS QR Kod" data-en="BİLSAS QR Code">BİLSAS QR Kod</h3><img src="qrcode.jpg" alt="BİLSAS QR" width="240"><button id="qr-close" data-tr="Kapat" data-en="Close">Kapat</button></dialog>`;
 const root=document.documentElement,get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 root.dataset.theme=get('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
-document.getElementById('theme').onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';set('theme',root.dataset.theme)};
+const RMq=matchMedia('(prefers-reduced-motion:reduce)');
+document.getElementById('theme').onclick=e=>{
+ const flip=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';set('theme',root.dataset.theme)};
+ if(!document.startViewTransition||RMq.matches)return flip();
+ const r=e.currentTarget.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+ root.classList.add('vt-theme');
+ const t=document.startViewTransition(flip);
+ t.ready.then(()=>root.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:600,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'}));
+ t.finished.finally(()=>root.classList.remove('vt-theme'));
+};
 function setLang(l){root.lang=l;set('lang',l);document.querySelectorAll('[data-tr]').forEach(e=>e.innerHTML=e.dataset[l]);document.getElementById('lang').textContent=l==='tr'?'EN':'TR';const t=document.querySelector('title');if(t&&t.dataset[l])t.textContent=t.dataset[l];document.dispatchEvent(new CustomEvent('langchange',{detail:l}))}
 window.getLang=()=>root.lang;
-document.getElementById('lang').onclick=()=>setLang(root.lang==='tr'?'en':'tr');
+document.getElementById('lang').onclick=()=>{const go=()=>setLang(root.lang==='tr'?'en':'tr');document.startViewTransition&&!RMq.matches?document.startViewTransition(go):go()};
 setLang(get('lang')||'tr');
 const b=document.getElementById('burger'),n=document.getElementById('nav');
 b.onclick=()=>b.setAttribute('aria-expanded',n.classList.toggle('open'));
@@ -25,6 +34,27 @@ const q=document.getElementById('qr');
 document.getElementById('qr-open').onclick=()=>q.showModal();
 document.getElementById('qr-close').onclick=()=>q.close();
 q.onclick=e=>{if(e.target===q)q.close()};
+})();
+
+/* hareket: sayfa girişleri, kaydırınca beliren öğeler, header gölgesi */
+(function(){
+const root=document.documentElement,RM=matchMedia('(prefers-reduced-motion:reduce)');
+const hd=document.querySelector('header');
+const onScroll=()=>hd&&hd.classList.toggle('scrolled',scrollY>8);
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+if(RM.matches||!('IntersectionObserver' in window))return;
+root.classList.add('m');
+const SEL='section h2,.two>div,.trio>a,.row,h3.grp,.manifest li,.faq details,.gal button,.spec>*,footer .wrap>div';
+const io=new IntersectionObserver(es=>{
+ let k=0;
+ es.forEach(e=>{if(!e.isIntersecting)return;
+  e.target.style.setProperty('--d',Math.min(k++,8)*70+'ms');
+  e.target.classList.add('in');io.unobserve(e.target);
+  setTimeout(()=>e.target.style.removeProperty('--d'),1500);
+ });
+},{rootMargin:'0px 0px -8% 0px'});
+const scan=()=>document.querySelectorAll(SEL).forEach(el=>{if(!el.classList.contains('rv')){el.classList.add('rv');io.observe(el)}});
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',scan):scan();
 })();
 
 /* easter egg: "bilsas" yaz (masaüstü) veya alt bilgideki telif yazısına 5 kez hızlı dokun (mobil) */

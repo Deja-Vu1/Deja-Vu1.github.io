@@ -1,4 +1,4 @@
-:root{--bg:#F1F4F9;--surface:#fff;--ink:#0E1B33;--muted:#53627D;--line:#C9D3E3;--grid:rgba(31,79,216,.07);--blue:#1F4FD8;--accent:#F2A900;--on-accent:#0E1B33}
+:root{--ease:cubic-bezier(.2,.7,.2,1);--bg:#F1F4F9;--surface:#fff;--ink:#0E1B33;--muted:#53627D;--line:#C9D3E3;--grid:rgba(31,79,216,.07);--blue:#1F4FD8;--accent:#F2A900;--on-accent:#0E1B33}
 :root[data-theme=dark]{--bg:#0A1428;--surface:#101E3A;--ink:#E8EEFA;--muted:#9AA9C6;--line:#223559;--grid:rgba(108,147,255,.09);--blue:#7FA0FF;--accent:#FFC21A}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
@@ -60,14 +60,17 @@ nav a[aria-current=page]{color:#FFC21A;box-shadow:inset 0 -2px #FFC21A;border-ra
 @media(max-width:820px){.two{grid-template-columns:1fr}.two>div{padding:0 0 32px;border:0!important}}
 /* activities */
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
-.trio img,.row img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--line);border-radius:4px;margin-bottom:16px}
+.ph{display:block;overflow:hidden;border-radius:4px;margin-bottom:16px;background:var(--line)}
+.trio img,.row img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .9s var(--ease)}
+.trio a:hover img,.row:hover img{transform:scale(1.045)}
+.trio h3{transition:color .25s}.trio a:hover h3{color:var(--blue)}
 .trio h3{font-size:1.2rem;margin-bottom:6px}
 @media(max-width:820px){.trio{grid-template-columns:1fr}}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-bottom:72px}
-.row:nth-child(even) img{order:2}
-.row img{margin:0;aspect-ratio:3/2}
+.row:nth-child(even) .ph{order:2}
+.row .ph{margin:0}.row img{aspect-ratio:3/2}
 .row h2{font-size:1.8rem;margin-bottom:12px}
-@media(max-width:820px){.row{grid-template-columns:1fr;gap:20px}.row:nth-child(even) img{order:0}}
+@media(max-width:820px){.row{grid-template-columns:1fr;gap:20px}.row:nth-child(even) .ph{order:0}}
 .page-head{padding:64px 0 40px;border-bottom:1px solid var(--line);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px}
 .page-head h1{font-size:clamp(2rem,4.5vw,3.2rem);font-weight:800;margin-bottom:12px}
 .page-head p{color:var(--muted)}
@@ -83,7 +86,7 @@ nav a[aria-current=page]{color:#FFC21A;box-shadow:inset 0 -2px #FFC21A;border-ra
 .bar-row{margin-top:20px}
 .bar-row div:first-child{display:flex;justify-content:space-between;font-weight:600;font-size:.95rem}
 .track{height:8px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}
-.fillbar{height:100%;background:var(--blue);width:0;transition:width .5s ease}
+.fillbar{height:100%;background:var(--blue);width:0;transition:width .7s cubic-bezier(.33,1,.68,1)}
 @media(max-width:820px){.spec{grid-template-columns:1fr;gap:28px}}
 @media(prefers-reduced-motion:reduce){.fillbar{transition:none}}
 /* team */
@@ -128,8 +131,9 @@ dialog button{padding:8px 20px;border-radius:6px;border:2px solid var(--ink);bac
 .faq details{border-bottom:1px solid var(--line)}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:20px 0;font:600 1.15rem Sora,sans-serif}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font-size:1.5rem;color:var(--blue);line-height:1}
-.faq details[open] summary::after{content:"−"}
+.faq summary::after{content:"+";font-size:1.5rem;color:var(--blue);line-height:1;transition:transform .35s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq summary{transition:color .2s}.faq summary:hover{color:var(--blue)}
 .faq details p{padding:0 40px 22px 0;color:var(--muted)}
 .faq a{color:var(--blue)}
 
@@ -157,3 +161,54 @@ dialog button{padding:8px 20px;border-radius:6px;border:2px solid var(--ink);bac
 @keyframes egg-shk{20%{transform:translate(calc(var(--a)*-1),calc(var(--a)*.6))}40%{transform:translate(var(--a),calc(var(--a)*-.8))}60%{transform:translate(calc(var(--a)*-.7),calc(var(--a)*-.5))}80%{transform:translate(calc(var(--a)*.8),calc(var(--a)*.7))}}
 .eg-c{display:inline-block;will-change:transform}
 .eg-w{white-space:nowrap}
+
+/* ---------- motion ---------- */
+header{transition:box-shadow .3s}
+header.scrolled{box-shadow:0 8px 24px -12px rgba(0,0,0,.55)}
+nav a{position:relative;transition:background .2s,color .2s}
+nav a:not([aria-current])::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;background:#FFC21A;transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+nav a:not([aria-current]):hover::after{transform:scaleX(1)}
+.btn{transition:background .2s,color .2s,box-shadow .25s,translate .25s var(--ease),filter .2s}
+.btn:hover{translate:0 -2px}
+.btn.main:hover{box-shadow:0 10px 24px -10px var(--accent)}
+.btn:active{translate:0 0;transition-duration:.05s}
+.ctl button,.burger,.tabs button,.copy button,dialog button{transition:background .2s,border-color .2s,color .2s}
+footer a{transition:color .2s,border-color .2s}
+/* scroll progress (where supported) */
+@supports (animation-timeline:scroll()){
+ header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#FFC21A;transform-origin:left;transform:scaleX(0);animation:prog linear both;animation-timeline:scroll(root)}
+ @keyframes prog{to{transform:scaleX(1)}}
+}
+/* entrance (only when JS + motion allowed) */
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.m .hero .wrap>div>*,.m .page-head .wrap>*{animation:up .9s var(--ease) both}
+.m .hero .wrap>div>:nth-child(2),.m .page-head .wrap>:nth-child(2){animation-delay:.12s}
+.m .hero .wrap>div>:nth-child(3){animation-delay:.24s}
+.m .hero .wrap>div>:nth-child(4){animation-delay:.36s}
+.m .plate{border-left-color:transparent;position:relative}
+.m .plate::before{content:"";position:absolute;left:-4px;top:0;bottom:0;width:4px;background:var(--accent);transform:scaleY(0);transform-origin:top;animation:grow .7s .9s var(--ease) forwards}
+@keyframes grow{to{transform:scaleY(1)}}
+.m .bp{animation:float 7s 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(-.6deg)}}
+.m .rv{opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease) var(--d,0s),transform .8s var(--ease) var(--d,0s)}
+.m .rv.in{opacity:1;transform:none}
+/* faq smooth open (where supported) */
+:root{interpolate-size:allow-keywords}
+.faq details::details-content{block-size:0;overflow:hidden;transition:block-size .4s var(--ease),content-visibility .4s allow-discrete}
+.faq details[open]::details-content{block-size:auto}
+/* dialogs + mobile nav */
+dialog[open]{animation:pop .3s var(--ease)}
+dialog[open]::backdrop{animation:fade .3s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}}
+@keyframes fade{from{opacity:0}}
+#lb[open]{animation:fade .25s ease}
+#lb img{transition:opacity .2s}
+@media(max-width:820px){nav.open{animation:drop .3s var(--ease)}}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}}
+/* theme switch: circular reveal */
+:root.vt-theme::view-transition-old(root),:root.vt-theme::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-group(root){animation-duration:.3s}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+ header::after{display:none}
+}
