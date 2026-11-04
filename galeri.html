@@ -17,7 +17,7 @@
 <div id="site-footer"></div>
 <script src="main.js"></script>
 <script>
-const N=15,gal=document.getElementById('gal'),lb=document.getElementById('lb'),li=document.getElementById('lb-img');
+const N=20,gal=document.getElementById('gal'),lb=document.getElementById('lb'),li=document.getElementById('lb-img');
 let i=1;
 gal.innerHTML=Array.from({length:N},(_,k)=>`<button data-i="${k+1}" aria-label="${k+1} / ${N}"><img src="galeri/${k+1}.jpg" alt="BİLSAS ${k+1}" loading="lazy"></button>`).join('');
 gal.querySelectorAll('img').forEach(im=>im.onerror=()=>im.parentElement.remove());
